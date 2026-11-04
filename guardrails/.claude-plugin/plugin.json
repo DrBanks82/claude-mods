@@ -1,0 +1,9 @@
+{
+  "name": "guardrails",
+  "version": "0.1.0",
+  "description": "Hard stops for William's standing rules: no Artifact open, no Claude in Chrome, no vault deletes, Codex only on a set budget, no unchecked deliverable publishes",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "William Banks"
+  }
+}

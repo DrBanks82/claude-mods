@@ -1,0 +1,6 @@
+{
+  "name": "cache-keeper",
+  "version": "0.1.0",
+  "description": "Keeps an idle session's saved context warm for up to three hours, so coming back does not pay to reload it.",
+  "types": "./types/index.d.ts"
+}

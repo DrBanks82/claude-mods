@@ -1,0 +1,6 @@
+{
+  "name": "goal-tracker",
+  "version": "0.1.0",
+  "description": "Shows the active /goal in the status line: its finish line, how long it has run and how many turns it has taken.",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,38 @@
+{
+  "name": "claude-mods",
+  "owner": {
+    "name": "William Banks"
+  },
+  "plugins": [
+    {
+      "name": "aios-panel",
+      "source": "./aios-panel",
+      "description": "A pane beside the chat with the AIOS approval queue, watcher, loop checks, latest corrections and deliverable checks."
+    },
+    {
+      "name": "auto-commit",
+      "source": "./auto-commit",
+      "description": "When a session is cleared or closed, commits the files that session changed, and nothing else."
+    },
+    {
+      "name": "cache-keeper",
+      "source": "./cache-keeper",
+      "description": "Keeps an idle session's saved context warm for up to three hours, so coming back does not pay to reload it."
+    },
+    {
+      "name": "context-meter",
+      "source": "./context-meter",
+      "description": "Shows how much of the context window is used; heads-up at 40%, runs the full save at 50%, asks again at 65% if unsaved."
+    },
+    {
+      "name": "goal-tracker",
+      "source": "./goal-tracker",
+      "description": "Shows the active /goal in the status line: its finish line, how long it has run and how many turns it has taken."
+    },
+    {
+      "name": "guardrails",
+      "source": "./guardrails",
+      "description": "Hard stops for William's standing rules: no Artifact open, no Claude in Chrome, no vault deletes, Codex only on a set budget, no unchecked deliverable publishes"
+    }
+  ]
+}

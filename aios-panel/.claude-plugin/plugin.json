@@ -1,0 +1,6 @@
+{
+  "name": "aios-panel",
+  "version": "0.1.0",
+  "description": "A pane beside the chat with the AIOS approval queue, watcher, loop checks, latest corrections and deliverable checks.",
+  "types": "./types/index.d.ts"
+}

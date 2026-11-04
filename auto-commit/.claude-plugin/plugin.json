@@ -1,0 +1,7 @@
+{
+  "name": "auto-commit",
+  "version": "0.1.0",
+  "description": "When a session is cleared or closed, commits the files that session changed, and nothing else.",
+  "types": "./types/index.d.ts",
+  "author": { "name": "William Banks" }
+}
