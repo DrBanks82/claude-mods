@@ -1,6 +1,6 @@
 {
   "name": "context-meter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows how much of the context window is used; heads-up at 40%, runs the full save at 50%, asks again at 65% if unsaved.",
   "types": "./types/index.d.ts"
 }

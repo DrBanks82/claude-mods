@@ -40,6 +40,8 @@ const findRestoreLine = (answer: string) =>
 // Clears the conversation and runs the save's restore line in the fresh one.
 // The mod keeps running across /clear, so the line it read before the clear is still in hand.
 // A mod may not type a "/" line as a prompt, so the restore runs as the command it names.
+// A clear with no restore after it loses the session, so nothing is cleared unless
+// /context-restore is installed; if it still fails after the clear, the line goes in the prompt box.
 async function clearAndReload($: EngineInterface) {
   const line = await read($, restoreLine)
 
@@ -47,9 +49,20 @@ async function clearAndReload($: EngineInterface) {
     return
   }
 
+  if (!(await $.command.list()).some(c => c.name === 'context-restore')) {
+    $.ui.toast('Not cleared: /context-restore is not installed, so the session could not be reloaded.')
+    return
+  }
+
   await update($, restoreLine, () => null)
   await $.command.run({ command: 'clear' })
-  await $.command.run({ command: 'context-restore', args: line.slice('/context-restore '.length) })
+
+  try {
+    await $.command.run({ command: 'context-restore', args: line.slice('/context-restore '.length) })
+  } catch {
+    await $.prompt.fill({ text: line })
+    $.ui.toast('Cleared, but the restore did not start. The restore line is in the prompt box: press Enter.')
+  }
 }
 
 async function record($: EngineInterface, context: SessionContextUsage, isTurnEnd: boolean) {

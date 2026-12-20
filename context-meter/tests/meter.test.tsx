@@ -35,14 +35,34 @@ const SAVED =
 const RESTORE = '/context-restore from ventures/aeo/handoffs/SESSION HANDOFF.md'
 
 // Nothing sits beneath the plugin: these hooks stand for the engine, and record what reached it.
-function engine(on: On, surfaces: readonly ('desktop' | 'terminal')[] = ['desktop']) {
+function engine(
+  on: On,
+  surfaces: readonly ('desktop' | 'terminal')[] = ['desktop'],
+  { hasRestore = true, restoreFails = false } = {},
+) {
   const toasts: string[] = []
   const prompts: string[] = []
   const commands: string[] = []
+  const fills: string[] = []
   on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('command.list', () => ({
+    value: [
+      { name: 'clear', description: 'Clear the conversation', source: 'builtin' as const },
+      ...(hasRestore
+        ? [{ name: 'context-restore', description: 'Restore working context', source: 'user' as const }]
+        : []),
+    ],
+  }))
   on('command.run', (_, e) => {
+    if (restoreFails && e.command === 'context-restore') {
+      throw new Error('unknown command')
+    }
     commands.push(e.args === '' ? `/${e.command}` : `/${e.command} ${e.args}`)
     return { text: '' }
+  })
+  on('prompt.fill', (_, e) => {
+    fills.push(e.text)
+    return { isFilled: true, text: e.text, cursor: e.text.length }
   })
   on('session.measure', (_, e) => ({ changed: e.changed }))
   on('session.end', (_, e) => ({ sessionId: e.sessionId }))
@@ -55,7 +75,7 @@ function engine(on: On, surfaces: readonly ('desktop' | 'terminal')[] = ['deskto
     prompts.push(e.text)
     return { text: e.text }
   })
-  return { toasts, prompts, commands, clock: mock.clock(on) }
+  return { toasts, prompts, commands, fills, clock: mock.clock(on) }
 }
 
 test('right after a save, Clear and reload clears and then sends the restore line', async ($, on) => {
@@ -77,6 +97,37 @@ test('right after a save, Clear and reload clears and then sends the restore lin
 
   expect(commands).toEqual(['/clear', RESTORE])
   expect(prompts).toEqual([])
+})
+
+test('Clear and reload clears nothing when /context-restore is not installed', async ($, on) => {
+  const { toasts, commands, clock } = engine(on, ['desktop'], { hasRestore: false })
+
+  await $.session.measure(measure(30))
+  await $.turn.complete(reply(SAVED))
+  await clock.settle()
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'reload' })
+  await ui.unmount()
+
+  expect(commands).toEqual([])
+  expect(toasts).toEqual(['Not cleared: /context-restore is not installed, so the session could not be reloaded.'])
+})
+
+test('if the restore fails after the clear, its line waits in the prompt box', async ($, on) => {
+  const { toasts, commands, fills, clock } = engine(on, ['desktop'], { restoreFails: true })
+
+  await $.session.measure(measure(30))
+  await $.turn.complete(reply(SAVED))
+  await clock.settle()
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'reload' })
+  await ui.unmount()
+
+  expect(commands).toEqual(['/clear'])
+  expect(fills).toEqual([RESTORE])
+  expect(toasts).toEqual(['Cleared, but the restore did not start. The restore line is in the prompt box: press Enter.'])
 })
 
 test('Clear and reload is offered only while the save is the latest thing', async ($, on) => {
